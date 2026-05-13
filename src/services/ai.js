@@ -1,0 +1,58 @@
+export async function generateStory(
+  genre,
+  mood,
+  characters,
+  language
+) {
+  try {
+    const prompt = `
+Write a short ${mood} ${genre} story.
+
+Characters:
+${characters}
+
+Language:
+${language}
+
+Generate:
+1. Story title
+2. Cinematic story
+3. Emotional dialogue
+4. Beautiful ending
+`;
+
+    const response = await fetch(
+      "https://openrouter.ai/api/v1/chat/completions",
+      {
+        method: "POST",
+
+        headers: {
+          Authorization: `Bearer ${
+            import.meta.env.VITE_OPENROUTER_API_KEY
+          }`,
+
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          model: "openai/gpt-3.5-turbo",
+
+          messages: [
+            {
+              role: "user",
+              content: prompt,
+            },
+          ],
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    return data.choices[0].message.content;
+  } catch (error) {
+    console.log(error);
+
+    return "Failed to generate story";
+  }
+}
